@@ -20,10 +20,97 @@ export interface SkinCardClassNames {
   wearSpan: string;
 }
 
-interface SkinCardProps {
+export interface SkinCardVisualSettings {
+  artworkHeight: number;
+  artworkTop: number;
+  artworkWidth: number;
+  cardAspectRatio: number;
+  cardBackground: string;
+  cardBorderRadius: number;
+  cardBorderWidth: number;
+  cardGlowStrength: number;
+  floatHeight: number;
+  floatTop: number;
+  floatWidth: number;
+  sourceHeight: number;
+  sourceInset: number;
+  sourceTop: number;
+  statusGap: string;
+  statusHeight: number;
+  statusMinWidth: number;
+  statusTop: number;
+  titleHeight: number;
+  titleInset: number;
+  titlePadding: string;
+  titleTop: number;
+  wearInset: number;
+  wearTop: number;
+}
+
+export type SkinCardVisualStyle = CSSProperties & Record<`--sr-${string}`, string>;
+
+export const APPROVED_SKIN_CARD_VISUALS: Readonly<SkinCardVisualSettings> = Object.freeze({
+  artworkHeight: 43.7,
+  artworkTop: 64.8,
+  artworkWidth: 127.7,
+  cardAspectRatio: 222.4 / 285.2,
+  cardBackground: "linear-gradient(150deg, #0b1022 0%, #090619 48%, #0a0014 100%)",
+  cardBorderRadius: 8,
+  cardBorderWidth: 2,
+  cardGlowStrength: 26,
+  floatHeight: 3.8,
+  floatTop: 23.9,
+  floatWidth: 48.3,
+  sourceHeight: 9,
+  sourceInset: 12.6,
+  sourceTop: 33.9,
+  statusGap: "clamp(.24rem, .42vw, .42rem)",
+  statusHeight: 10.1,
+  statusMinWidth: 35.1,
+  statusTop: 4.5,
+  titleHeight: 11.4,
+  titleInset: 5.9,
+  titlePadding: "2.5% 4%",
+  titleTop: -5.3,
+  wearInset: 15.5,
+  wearTop: 18,
+});
+
+export function skinCardVisualStyle(settings: SkinCardVisualSettings): SkinCardVisualStyle {
+  return {
+    "--sr-artwork-height": `${settings.artworkHeight}%`,
+    "--sr-artwork-top": `${settings.artworkTop}%`,
+    "--sr-artwork-width": `${settings.artworkWidth}%`,
+    "--sr-card-aspect-ratio": `${settings.cardAspectRatio}`,
+    "--sr-card-background": settings.cardBackground,
+    "--sr-card-border-radius": `${settings.cardBorderRadius}px`,
+    "--sr-card-border-width": `${settings.cardBorderWidth}px`,
+    "--sr-card-glow-strength": `${settings.cardGlowStrength}%`,
+    "--sr-card-hover-glow-strength": `${Math.min(100, settings.cardGlowStrength + 12)}%`,
+    "--sr-float-height": `${settings.floatHeight}%`,
+    "--sr-float-top": `${settings.floatTop}%`,
+    "--sr-float-width-control": `${settings.floatWidth}%`,
+    "--sr-source-height": `${settings.sourceHeight}%`,
+    "--sr-source-inset": `${settings.sourceInset}%`,
+    "--sr-source-top": `${settings.sourceTop}%`,
+    "--sr-status-gap": settings.statusGap,
+    "--sr-status-height": `${settings.statusHeight}%`,
+    "--sr-status-min-width": `${settings.statusMinWidth}%`,
+    "--sr-status-top": `${settings.statusTop}%`,
+    "--sr-title-height": `${settings.titleHeight}%`,
+    "--sr-title-inset": `${settings.titleInset}%`,
+    "--sr-title-padding": settings.titlePadding,
+    "--sr-title-top": `${settings.titleTop}%`,
+    "--sr-wear-inset": `${settings.wearInset}%`,
+    "--sr-wear-top": `${settings.wearTop}%`,
+  };
+}
+
+export interface SkinCardProps {
   skin: PublicSkin;
   classNames: SkinCardClassNames;
   onSourceSelect?: (kind: Exclude<PublicSkinSource["kind"], null>, id: string) => void;
+  visualStyle?: SkinCardVisualStyle;
 }
 
 function skinTitle(skin: PublicSkin): string {
@@ -66,7 +153,7 @@ function statusIcon(classNames: SkinCardClassNames, kind: "stattrak" | "souvenir
   );
 }
 
-export function SkinCard({ skin, classNames, onSourceSelect }: SkinCardProps): ReactElement {
+export function SkinCard({ skin, classNames, onSourceSelect, visualStyle }: SkinCardProps): ReactElement {
   const title = skinTitle(skin);
   const artwork = skin.image !== null
     ? createElement("img", {
@@ -87,7 +174,10 @@ export function SkinCard({ skin, classNames, onSourceSelect }: SkinCardProps): R
     "--sr-float-start": `${skin.minFloat * 100}%`,
     "--sr-float-width": `${(skin.maxFloat - skin.minFloat) * 100}%`,
   } as CSSProperties;
-  const cardStyle = { "--sr-rarity": safeRarityColor(skin.rarityColor) } as CSSProperties;
+  const cardStyle = {
+    ...visualStyle,
+    "--sr-rarity": safeRarityColor(skin.rarityColor),
+  } as CSSProperties;
   const sourceTitle = skin.source.linkedNames.join(", ") || skin.source.text;
   const source = skin.source.kind !== null && skin.source.id !== null && onSourceSelect
     ? createElement("button", {
