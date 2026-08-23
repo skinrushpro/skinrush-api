@@ -117,6 +117,18 @@ test("sort, list toggles, clear, pagination, and popstate share one URL pipeline
   assert.deepEqual(h.searches.at(-1)?.state.rarities, ["Covert"]);
 });
 
+test("card source actions use the existing filter and history pipeline", () => {
+  const h = harness();
+  h.controller.connect();
+
+  h.controller.applySourceFilter("case", "phoenix-case");
+  assert.equal(h.params().get("case"), "phoenix-case");
+  assert.equal(h.params().has("offset"), false);
+
+  h.controller.applySourceFilter("collection", "phoenix");
+  assert.equal(h.params().get("collection"), "phoenix");
+});
+
 test("active category changes remove incompatible models and keep compatible ones", async () => {
   const h = harness();
   h.setParams("category=rifles,knives&weapon=AK-47,Karambit");

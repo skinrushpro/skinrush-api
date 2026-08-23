@@ -5,7 +5,21 @@ export interface PublicSkin {
   name: string;
   weapon: string;
   rarity: string | null;
+  rarityColor: string | null;
+  minFloat: number;
+  maxFloat: number;
+  stattrak: boolean;
+  souvenir: boolean;
+  availableWears: string[];
+  source: PublicSkinSource;
   image: string | null;
+}
+
+export interface PublicSkinSource {
+  text: string;
+  kind: "case" | "collection" | null;
+  id: string | null;
+  linkedNames: string[];
 }
 
 export interface CataloguePage {
@@ -49,13 +63,41 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function parseSource(value: unknown): PublicSkinSource | null {
+  if (!isRecord(value) || typeof value.text !== "string" || !isStringList(value.linkedNames)) return null;
+  if (value.kind === null && value.id === null) {
+    return { text: value.text, kind: null, id: null, linkedNames: value.linkedNames };
+  }
+  if ((value.kind === "case" || value.kind === "collection") && typeof value.id === "string") {
+    return { text: value.text, kind: value.kind, id: value.id, linkedNames: value.linkedNames };
+  }
+  return null;
+}
+
 export function parsePublicSkin(value: unknown): PublicSkin | null {
+  const source = isRecord(value) ? parseSource(value.source) : null;
   if (
     !isRecord(value)
     || typeof value.id !== "string"
     || typeof value.name !== "string"
     || typeof value.weapon !== "string"
     || (value.rarity !== null && typeof value.rarity !== "string")
+    || (value.rarityColor !== null && typeof value.rarityColor !== "string")
+    || typeof value.minFloat !== "number"
+    || typeof value.maxFloat !== "number"
+    || !Number.isFinite(value.minFloat)
+    || !Number.isFinite(value.maxFloat)
+    || value.minFloat < 0
+    || value.maxFloat > 1
+    || value.minFloat > value.maxFloat
+    || typeof value.stattrak !== "boolean"
+    || typeof value.souvenir !== "boolean"
+    || !isStringList(value.availableWears)
+    || source === null
     || (value.image !== null && typeof value.image !== "string")
   ) {
     return null;
@@ -66,6 +108,13 @@ export function parsePublicSkin(value: unknown): PublicSkin | null {
     name: value.name,
     weapon: value.weapon,
     rarity: value.rarity,
+    rarityColor: value.rarityColor,
+    minFloat: value.minFloat,
+    maxFloat: value.maxFloat,
+    stattrak: value.stattrak,
+    souvenir: value.souvenir,
+    availableWears: value.availableWears,
+    source,
     image: value.image,
   };
 }
@@ -84,9 +133,7 @@ export function parseCataloguePage(value: unknown): CataloguePage | null {
 }
 
 function stringList(value: unknown): string[] | null {
-  return Array.isArray(value) && value.every((item) => typeof item === "string")
-    ? value
-    : null;
+  return isStringList(value) ? value : null;
 }
 
 export function parseFilterOptions(value: unknown): FilterOptions | null {

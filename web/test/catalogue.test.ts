@@ -101,6 +101,13 @@ test("catalogue responses expose only the current public DTO and preserve total 
       name: "AK-47 | Redline",
       weapon: "AK-47",
       rarity: "Classified",
+      rarityColor: "#d32ce6",
+      minFloat: 0.1,
+      maxFloat: 0.7,
+      stattrak: true,
+      souvenir: false,
+      availableWears: ["Minimal Wear"],
+      source: { text: "Phoenix Case", kind: "case", id: "phoenix-case", linkedNames: ["Phoenix Case"] },
       image: "https://cdn.example/redline.png",
     }],
     total: 1842,
@@ -155,6 +162,14 @@ test("the BFF response returns the public envelope and total header", async () =
       name: "AWP | Asiimov",
       weapon: "AWP",
       rarity: "Covert",
+      rarityColor: null,
+      min_float: 0,
+      max_float: 1,
+      stattrak: false,
+      souvenir: false,
+      availableWears: ["Factory New", "Battle-Scarred"],
+      collections: [],
+      cases: [],
       image: null,
     }]),
     {
@@ -175,7 +190,12 @@ test("the BFF response returns the public envelope and total header", async () =
   assert.equal(response.headers.get("X-Total-Count"), "42");
   assert.equal(response.headers.get("Cache-Control"), "no-store");
   assert.deepEqual(await response.json(), {
-    items: [{ id: "skin-2", name: "AWP | Asiimov", weapon: "AWP", rarity: "Covert", image: null }],
+    items: [{
+      id: "skin-2", name: "AWP | Asiimov", weapon: "AWP", rarity: "Covert",
+      rarityColor: null, minFloat: 0, maxFloat: 1, stattrak: false, souvenir: false,
+      availableWears: ["Factory New", "Battle-Scarred"],
+      source: { text: "Source unavailable", kind: null, id: null, linkedNames: [] }, image: null,
+    }],
     total: 42,
   });
 });
@@ -202,10 +222,18 @@ test("the BFF response exposes safe errors without upstream details", async () =
 
 test("the browser contract accepts only a complete minimal catalogue page", () => {
   assert.deepEqual(parseCataloguePage({
-    items: [{ id: "skin-3", name: "M4A4 | Neo-Noir", weapon: "M4A4", rarity: null, image: null }],
+    items: [{
+      id: "skin-3", name: "M4A4 | Neo-Noir", weapon: "M4A4", rarity: null, rarityColor: null,
+      minFloat: 0, maxFloat: 1, stattrak: false, souvenir: false,
+      availableWears: [], source: { text: "Source unavailable", kind: null, id: null, linkedNames: [] }, image: null,
+    }],
     total: 1,
   }), {
-    items: [{ id: "skin-3", name: "M4A4 | Neo-Noir", weapon: "M4A4", rarity: null, image: null }],
+    items: [{
+      id: "skin-3", name: "M4A4 | Neo-Noir", weapon: "M4A4", rarity: null, rarityColor: null,
+      minFloat: 0, maxFloat: 1, stattrak: false, souvenir: false,
+      availableWears: [], source: { text: "Source unavailable", kind: null, id: null, linkedNames: [] }, image: null,
+    }],
     total: 1,
   });
   assert.equal(parseCataloguePage({

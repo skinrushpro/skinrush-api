@@ -23,10 +23,20 @@ const SORT_OPTIONS = [
 
 const SKIN_CARD_CLASS_NAMES = {
   artwork: styles.artwork,
+  floatActive: styles.floatActive,
+  floatBar: styles.floatBar,
+  floatLabel: styles.floatLabel,
   imageStage: styles.imageStage,
-  rarity: styles.rarity,
   result: styles.result,
-  weapon: styles.weapon,
+  sourcePlate: styles.sourcePlate,
+  stattrak: styles.stattrak,
+  statusIcon: styles.statusIcon,
+  statusStrip: styles.statusStrip,
+  statusStripEmpty: styles.statusStripEmpty,
+  souvenir: styles.souvenir,
+  title: styles.title,
+  tooltip: styles.tooltip,
+  wearSpan: styles.wearSpan,
 } satisfies SkinCardClassNames;
 
 interface MultiFilterProps {
@@ -164,7 +174,7 @@ export function SkinsCatalogue() {
       {snapshot.error ? <div className={styles.status} role="alert"><p>{snapshot.error}</p><button type="button" onClick={() => controllerRef.current?.retry()}>Try again</button></div> : null}
       {snapshot.loading ? <p className={styles.loading} role="status">Loading the Skin Database…</p> : null}
       {!snapshot.loading && !snapshot.error && snapshot.items.length === 0 ? <p className={styles.status}>No skins match these filters.</p> : null}
-      {snapshot.items.length ? <section aria-labelledby="catalogue-results"><h2 className={styles.summary} id="catalogue-results">{snapshot.total.toLocaleString("en-GB")} skins found</h2><ul className={styles.results}>{snapshot.items.map((skin) => <SkinCard classNames={SKIN_CARD_CLASS_NAMES} key={skin.id} skin={skin} />)}</ul><nav className={styles.pagination} aria-label="Skin results pages"><button type="button" disabled={snapshot.state.offset === 0 || snapshot.loading} onClick={() => controllerRef.current?.goToOffset(previousOffset)}>Previous</button><span>Results {snapshot.state.offset + 1}–{Math.min(nextOffset, snapshot.total)} of {snapshot.total.toLocaleString("en-GB")}</span><button type="button" disabled={nextOffset >= snapshot.total || snapshot.loading} onClick={() => controllerRef.current?.goToOffset(nextOffset)}>Next</button></nav></section> : null}
+      {snapshot.items.length ? <section aria-labelledby="catalogue-results"><h2 className={styles.summary} id="catalogue-results">{snapshot.total.toLocaleString("en-GB")} skins found</h2><ul className={styles.results}>{snapshot.items.map((skin) => <SkinCard classNames={SKIN_CARD_CLASS_NAMES} key={skin.id} skin={skin} onSourceSelect={(kind, id) => controllerRef.current?.applySourceFilter(kind, id)} />)}</ul><nav className={styles.pagination} aria-label="Skin results pages"><button type="button" disabled={snapshot.state.offset === 0 || snapshot.loading} onClick={() => controllerRef.current?.goToOffset(previousOffset)}>Previous</button><span>Results {snapshot.state.offset + 1}–{Math.min(nextOffset, snapshot.total)} of {snapshot.total.toLocaleString("en-GB")}</span><button type="button" disabled={nextOffset >= snapshot.total || snapshot.loading} onClick={() => controllerRef.current?.goToOffset(nextOffset)}>Next</button></nav></section> : null}
     </div>
   );
 }

@@ -179,6 +179,11 @@ export class CatalogueController {
         : this.#snapshot.state.weapons,
     }, false);
   }
+  applySourceFilter(kind: "case" | "collection", value: string) {
+    const key = kind === "case" ? "cases" : "collections";
+    const current = this.#snapshot.state[key];
+    this.update({ [key]: current.includes(value) ? current : [...current, value] }, false);
+  }
   remove(key: ListFilterKey | ScalarFilterKey, value?: string) {
     if (key === "categories" && value) {
       this.toggleCategory(value as ItemCategory);
